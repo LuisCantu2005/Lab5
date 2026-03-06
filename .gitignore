@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Entorno / variables
+.env
+.env.local
+.env.*.local
+
+# Logs y caché
+npm-debug.log*
+*.log
+.cache
+
+# Sistema
+.DS_Store
+Thumbs.db

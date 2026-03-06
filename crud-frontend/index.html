@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUD Países - Frontend</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f5f5;
+    }
+    
+    .App {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .App-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .App-header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+    
+    main {
+      flex: 1;
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    .country-list {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .country-list h2 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 1.8em;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+    
+    .new-country {
+      background-color: #f9f9f9;
+      border: 2px dashed #667eea;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .new-country h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    
+    .country-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-group label {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 0.95em;
+    }
+    
+    .form-group input {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1em;
+      transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+    }
+    
+    .form-group input:disabled {
+      background-color: #f5f5f5;
+      color: #999;
+      cursor: not-allowed;
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .form-actions button[type="submit"], .form-actions button.submit-btn {
+      background-color: #667eea;
+      color: white;
+      flex: 1;
+    }
+    
+    .form-actions button[type="submit"]:hover:not(:disabled),
+    .form-actions button.submit-btn:hover:not(:disabled) {
+      background-color: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .form-actions button[type="submit"]:disabled,
+    .form-actions button.submit-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .form-actions button[type="button"], .form-actions button.cancel-btn {
+      background-color: #ccc;
+      color: #333;
+    }
+    
+    .form-actions button[type="button"]:hover:not(:disabled),
+    .form-actions button.cancel-btn:hover:not(:disabled) {
+      background-color: #bbb;
+    }
+    
+    .error {
+      background-color: #fee;
+      color: #c33;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      border-left: 4px solid #c33;
+    }
+    
+    .countries {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .country-item {
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    
+    .country-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      border-color: #667eea;
+    }
+    
+    .country-info h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 1.3em;
+    }
+    
+    .country-info p {
+      color: #666;
+      margin-bottom: 8px;
+      font-size: 0.95em;
+    }
+    
+    .country-info strong {
+      color: #333;
+    }
+    
+    .country-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .edit-btn, .delete-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .edit-btn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    
+    .edit-btn:hover {
+      background-color: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+    
+    .delete-btn {
+      background-color: #f44336;
+      color: white;
+    }
+    
+    .delete-btn:hover {
+      background-color: #da190b;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+    }
+    
+    .edit-form {
+      background-color: #e8f5e9;
+      border: 2px solid #4CAF50;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .edit-form h3 {
+      color: #4CAF50;
+      margin-bottom: 15px;
+    }
+    
+    footer {
+      background-color: #333;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: auto;
+    }
+    
+    footer p {
+      margin: 0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api/countries';
+    let countries = [];
+    let editingId = null;
+
+    // API Functions
+    async function getCountries() {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error('Error al obtener países');
+        return await response.json();
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error al obtener países: ' + error.message);
+        return [];
+      }
+    }
+
+    async function createCountry(name, capital, currency) {
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, capital, currency })
+        });
+        if (!response.ok) throw new Error('Error al crear');
+        return await response.json();
+      } catch (error) {
+        alert('Error: ' + error.message);
+        return null;
+      }
+    }
+
+    async function updateCountry(id, name, capital, currency) {
+      try {
+        const response = await fetch(`${API_URL}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, capital, currency })
+        });
+        if (!response.ok) throw new Error('Error al actualizar');
+        return await response.json();
+      } catch (error) {
+        alert('Error: ' + error.message);
+        return null;
+      }
+    }
+
+    async function deleteCountry(id) {
+      try {
+        const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error('Error al eliminar');
+        return true;
+      } catch (error) {
+        alert('Error: ' + error.message);
+        return false;
+      }
+    }
+
+    // UI Functions
+    function renderForm(country = null) {
+      const name = country?.name || '';
+      const capital = country?.capital || '';
+      const currency = country?.currency || '';
+      
+      return `
+        <form id="countryForm" class="country-form" onsubmit="handleSubmit(event, ${country?.id || 'null'})">
+          <div class="form-group">
+            <label for="name">Nombre*:</label>
+            <input type="text" id="name" name="name" value="${name}" required />
+          </div>
+          <div class="form-group">
+            <label for="capital">Capital:</label>
+            <input type="text" id="capital" name="capital" value="${capital}" />
+          </div>
+          <div class="form-group">
+            <label for="currency">Moneda:</label>
+            <input type="text" id="currency" name="currency" value="${currency}" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="submit-btn">${country ? 'Actualizar' : 'Crear'}</button>
+            ${country ? `<button type="button" class="cancel-btn" onclick="handleCancel()">Cancelar</button>` : ''}
+          </div>
+        </form>
+      `;
+    }
+
+    function renderCountryItem(country) {
+      return `
+        <div class="country-item">
+          <div class="country-info">
+            <h3>${country.name}</h3>
+            <p><strong>Capital:</strong> ${country.capital || 'No especificada'}</p>
+            <p><strong>Moneda:</strong> ${country.currency || 'No especificada'}</p>
+          </div>
+          <div class="country-actions">
+            <button class="edit-btn" onclick="handleEdit(${country.id})">Editar</button>
+            <button class="delete-btn" onclick="handleDelete(${country.id})">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCountries() {
+      const newCountryContainer = document.querySelector('.new-country');
+      const countriesContainer = document.querySelector('.countries');
+
+      if (!editingId) {
+        newCountryContainer.innerHTML = '<h3>Agregar Nuevo País</h3>' + renderForm();
+      } else {
+        newCountryContainer.innerHTML = '';
+      }
+
+      if (countries.length === 0) {
+        countriesContainer.innerHTML = '<p>No hay países registrados.</p>';
+        return;
+      }
+
+      countriesContainer.innerHTML = countries.map(country => {
+        if (editingId === country.id) {
+          return `<div class="edit-form"><h3>Editar País</h3>${renderForm(country)}</div>`;
+        }
+        return renderCountryItem(country);
+      }).join('');
+    }
+
+    // Event Handlers
+    async function handleSubmit(e, countryId) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const capital = document.getElementById('capital').value.trim();
+      const currency = document.getElementById('currency').value.trim();
+
+      if (!name) {
+        alert('El nombre del país es obligatorio');
+        return;
+      }
+
+      if (countryId) {
+        await updateCountry(countryId, name, capital, currency);
+      } else {
+        await createCountry(name, capital, currency);
+      }
+
+      editingId = null;
+      await loadCountries();
+    }
+
+    function handleEdit(id) {
+      editingId = editingId === id ? null : id;
+      renderCountries();
+    }
+
+    function handleCancel() {
+      editingId = null;
+      renderCountries();
+    }
+
+    async function handleDelete(id) {
+      if (confirm('¿Estás seguro de que quieres eliminar este país?')) {
+        if (await deleteCountry(id)) {
+          countries = countries.filter(c => c.id !== id);
+          renderCountries();
+        }
+      }
+    }
+
+    async function loadCountries() {
+      countries = await getCountries();
+      renderCountries();
+    }
+
+    // Init
+    function initApp() {
+      const root = document.getElementById('root');
+      root.innerHTML = `
+        <div class="App">
+          <header class="App-header">
+            <h1>Administrador de Países</h1>
+          </header>
+          <main>
+            <div class="country-list">
+              <h2>Lista de Países</h2>
+              <div class="new-country"></div>
+              <div class="countries"><p class="loading">Cargando países...</p></div>
+            </div>
+          </main>
+          <footer>
+            <p>CRUD de Países © 2026</p>
+          </footer>
+        </div>
+      `;
+      loadCountries();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
